@@ -145,13 +145,7 @@ class MainActivity : AppCompatActivity() {
     private var archiveSort="newest"
     private var reviewDirty=false
     private var reviewDraftSnapshotProvider:(()->String)?=null
-    private var pendingReviewDraftJson:String?=null
-    private var pendingPreviewPhoto:File?=null
-    private var pendingSplitDraftJson:String?=null
-    private var pendingActiveBillId:String?=null
-    private var pendingShoppingStateJson:String?=null
-    private var pendingMatchStateJson:String?=null
-    private var pendingPriceRadarStateJson:String?=null
+    private var workspaceScreenDuringLoad: Bundle? = null
     private lateinit var splitCoordinator:SplitBillCoordinator
     private lateinit var shoppingCoordinator:ShoppingCoordinator
     private lateinit var reconciliationCoordinator:ReconciliationCoordinator
@@ -335,20 +329,13 @@ class MainActivity : AppCompatActivity() {
         archiveSort=workspaceState?.getString("archiveSort")?:"newest"
         val savedTab=workspaceState?.getInt("parentTab",R.id.nav_home)?:R.id.nav_home
         cameraSourceFromCamera=workspaceState?.getBoolean("cameraSourceFromCamera",true)?:true
-        pendingReviewDraftJson=workspaceState?.getString("reviewDraftJson")
-        pendingPreviewPhoto=workspaceState?.getString("previewPhotoPath")?.let(::File)?.takeIf{it.isFile}
-        pendingSplitDraftJson=workspaceState?.getString("splitDraftJson")
-        pendingActiveBillId=workspaceState?.getString("activeBillId")
-        pendingShoppingStateJson=workspaceState?.getString("shoppingStateJson")
-        pendingMatchStateJson=workspaceState?.getString("matchStateJson")
-        pendingPriceRadarStateJson=workspaceState?.getString("priceRadarStateJson")
+        val workspaceScreen = workspaceState?.getBundle("workspaceScreen") ?: workspaceState
         mediaRequests.restore(
             savedInstanceState?.getString("pendingMediaAction"),
             workspaceState?.getString("pendingMediaOwner")
         )
         captureFile=workspaceState?.getString("captureFile")?.let(::File)
-        val restoreCamera = workspaceState?.getBoolean("cameraPage") == true
-        if (owner != null) open(owner, local, savedTab, restoreCamera) else login(authMode)
+        if (owner != null) open(owner, local, savedTab, workspaceScreen) else login(authMode)
         authListener=FirebaseAuth.AuthStateListener { updated ->
             if (isFinishing || isDestroyed || preview) return@AuthStateListener
             val uid = updated.currentUser?.uid
@@ -374,23 +361,27 @@ class MainActivity : AppCompatActivity() {
     }
     override fun onSaveInstanceState(out:Bundle){
         out.putString("workspaceOwner", ws?.owner)
-        out.putBoolean("cameraPage", page == "camera")
         out.putString("pendingMediaAction", mediaRequests.action?.name)
         out.putString("pendingMediaOwner", mediaRequests.owner)
         out.putString("captureFile",captureFile?.absolutePath)
-        out.putString("previewPhotoPath",previewPhoto?.absolutePath)
         out.putBoolean("cameraSourceFromCamera",cameraSourceFromCamera)
         out.putString("archiveQuery",archiveQuery)
         out.putString("archiveFilter",archiveFilter)
         out.putString("archiveSort",archiveSort)
         out.putInt("parentTab",parentTab)
-        if(page=="review"){
-            reviewDraftSnapshotProvider?.invoke()?.let{out.putString("reviewDraftJson",it)}
+        // A second recreation can arrive before the workspace has restored its screen.
+        val workspaceScreen = workspaceScreenDuringLoad ?: Bundle().apply {
+            putBoolean("cameraPage", page == "camera")
+            putString("previewPhotoPath", previewPhoto?.absolutePath)
+            if (page == "review") {
+                putString("reviewDraftJson", reviewDraftSnapshotProvider?.invoke())
+            }
+            splitCoordinator.saveInstanceState(this, page)
+            shoppingCoordinator.saveInstanceState(this, page)
+            reconciliationCoordinator.saveInstanceState(this, page)
+            priceRadarCoordinator.saveInstanceState(this, page)
         }
-        splitCoordinator.saveInstanceState(out,page)
-        shoppingCoordinator.saveInstanceState(out,page)
-        reconciliationCoordinator.saveInstanceState(out,page)
-        priceRadarCoordinator.saveInstanceState(out,page)
+        out.putBundle("workspaceScreen", workspaceScreen)
         out.putString("authMode",authMode)
         out.putString("authDraftEmail",authDraftEmail)
         out.putBoolean("reopenProfile",reopenProfile)
@@ -432,6 +423,7 @@ class MainActivity : AppCompatActivity() {
             archiveSort = "newest"
         }
         workspaceLoading = false
+        workspaceScreenDuringLoad = null
         pendingMediaResult = null
         ws=null
         data=null
@@ -443,23 +435,22 @@ class MainActivity : AppCompatActivity() {
         getSharedPreferences("preview",MODE_PRIVATE).edit().putBoolean("active",false).apply()
         if(old!=null)io.execute{old.db.close()}
     }
-    private fun open(owner:String,local:Boolean,initialTab:Int=R.id.nav_home,restoreCamera:Boolean=false){
+    private fun open(
+        owner: String,
+        local: Boolean,
+        initialTab: Int = R.id.nav_home,
+        restoredScreen: Bundle? = null
+    ) {
         if(local && !BuildConfig.DEBUG){login();return}
-        val preservedDraft=pendingReviewDraftJson
-        val preservedPreview=pendingPreviewPhoto
-        val preservedSplitDraft=pendingSplitDraftJson
-        val preservedBillId=pendingActiveBillId
-        val preservedShoppingState=pendingShoppingStateJson
-        val preservedMatchState=pendingMatchStateJson
-        val preservedPriceRadarState=pendingPriceRadarStateJson
-        pendingReviewDraftJson=null
-        pendingPreviewPhoto=null
-        pendingSplitDraftJson=null
-        pendingActiveBillId=null
-        pendingShoppingStateJson=null
-        pendingMatchStateJson=null
-        pendingPriceRadarStateJson=null
+        val preservedDraft = restoredScreen?.getString("reviewDraftJson")
+        val preservedPreview = restoredScreen?.getString("previewPhotoPath")?.let(::File)?.takeIf { it.isFile }
+        val preservedSplitDraft = restoredScreen?.getString("splitDraftJson")
+        val preservedBillId = restoredScreen?.getString("activeBillId")
+        val preservedShoppingState = restoredScreen?.getString("shoppingStateJson")
+        val preservedMatchState = restoredScreen?.getString("matchStateJson")
+        val preservedPriceRadarState = restoredScreen?.getString("priceRadarStateJson")
         closeWorkspace()
+        workspaceScreenDuringLoad = restoredScreen
         preview=local
         getSharedPreferences("preview",MODE_PRIVATE).edit().putBoolean("active",local).apply()
         ws=Workspace(this,owner)
@@ -482,6 +473,7 @@ class MainActivity : AppCompatActivity() {
         work({ it.load() }, { loaded ->
             data = loaded
             workspaceLoading = false
+            workspaceScreenDuringLoad = null
             if(reopenProfile){reopenProfile=false;profile()}
             else if(preservedDraft!=null){restoreReviewDraft(preservedDraft)}
             else if(preservedSplitDraft!=null && splitCoordinator.restoreDraft(preservedSplitDraft)){}
@@ -490,7 +482,7 @@ class MainActivity : AppCompatActivity() {
             else if(preservedPriceRadarState!=null && priceRadarCoordinator.restoreState(preservedPriceRadarState)){}
             else if(preservedShoppingState!=null && shoppingCoordinator.restoreState(preservedShoppingState)){}
             else if(preservedPreview!=null && preservedPreview.isFile){previewImage(preservedPreview,cameraSourceFromCamera)}
-            else if (restoreCamera) openCameraScanner(permissionDenied = !hasCameraPermission())
+            else if (restoredScreen?.getBoolean("cameraPage") == true) openCameraScanner(permissionDenied = !hasCameraPermission())
             else showTab()
             val mediaResult = pendingMediaResult
             pendingMediaResult = null
@@ -501,7 +493,7 @@ class MainActivity : AppCompatActivity() {
             frame(getString(R.string.app_name), authPage = true).also {
                 note(it, getString(R.string.ui_text_185))
                 add(it, primaryButton(getString(R.string.workspace_retry), R.color.gold) {
-                    open(owner, local, initialTab)
+                    open(owner, local, initialTab, restoredScreen)
                 })
             }
         })
