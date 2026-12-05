@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Decorative lavender hero art: concentric rings, tilted receipt, and participant circles in low-alpha ink. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="128dp"
+    android:height="128dp"
+    android:viewportWidth="128"
+    android:viewportHeight="128">
+    <path
+        android:fillColor="#0F121315"
+        android:pathData="M72,10 a54,54 0 1,0 0.01,0 Z" />
+    <path
+        android:fillColor="#12121315"
+        android:pathData="M72,34 a30,30 0 1,0 0.01,0 Z" />
+    <group
+        android:pivotX="80"
+        android:pivotY="60"
+        android:rotation="8">
+        <path
+            android:fillColor="#22121315"
+            android:pathData="M56,24 h42 v54 l-7,-4.5 l-7,4.5 l-7,-4.5 l-7,4.5 l-7,-4.5 l-7,4.5 Z" />
+        <path
+            android:strokeColor="#54121315"
+            android:strokeLineCap="round"
+            android:strokeWidth="3.2"
+            android:pathData="M65,39 h24 M65,49 h18" />
+    </group>
+    <!-- Two participant badges -->
+    <path
+        android:fillColor="#33121315"
+        android:pathData="M64,74 a11,11 0 1,0 0.01,0 Z" />
+    <path
+        android:fillColor="#40121315"
+        android:pathData="M88,74 a11,11 0 1,0 0.01,0 Z" />
+</vector>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- soft mint halo -->
+    <path
+        android:fillColor="#1F78D9B2"
+        android:pathData="M60,8 a52,52 0 1,0 0.01,0 Z" />
+    <!-- checklist card behind basket -->
+    <path
+        android:fillColor="@color/paper"
+        android:strokeColor="@color/outline"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.5"
+        android:pathData="M34,18 h46 a6,6 0 0,1 6,6 v52 a6,6 0 0,1 -6,6 h-46 a6,6 0 0,1 -6,-6 v-52 a6,6 0 0,1 6,-6 Z" />
+    <!-- mint header accent -->
+    <path
+        android:strokeColor="@color/mint"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.5"
+        android:pathData="M40,32 h34" />
+    <!-- checklist rows -->
+    <path
+        android:strokeAlpha="0.55"
+        android:strokeColor="@color/muted"
+        android:strokeLineCap="round"
+        android:strokeWidth="3"
+        android:pathData="M48,46 h24 M48,58 h18" />
+    <path
+        android:fillColor="@color/mint"
+        android:pathData="M39,43 a3,3 0 1,0 0.01,0 Z M39,55 a3,3 0 1,0 0.01,0 Z" />
+    <!-- foreground basket -->
+    <path
+        android:fillColor="@color/mint"
+        android:strokeColor="@color/background"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3"
+        android:pathData="M38,66 h48 l-5,28 a4,4 0 0,1 -4,3 h-30 a4,4 0 0,1 -4,-3 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="@color/ink"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.8"
+        android:pathData="M48,66 L58,52 L66,52 L76,66 M54,75 v12 M62,75 v12 M70,75 v12" />
+    <!-- sparkle -->
+    <path
+        android:strokeColor="@color/gold"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.5"
+        android:pathData="M96,28 v8 M92,32 h8" />
+</vector>

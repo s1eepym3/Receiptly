@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Subtle Warm Gold halo -->
+    <path
+        android:fillColor="#1CF6C85F"
+        android:pathData="M48,6 a42,42 0 1,0 0.01,0 Z" />
+    <path
+        android:fillColor="#1AF6C85F"
+        android:pathData="M48,18 a30,30 0 1,0 0.01,0 Z" />
+    <!-- Tilted ivory paper receipt -->
+    <group
+        android:pivotX="48"
+        android:pivotY="48"
+        android:rotation="-5">
+        <path
+            android:fillColor="@color/paper"
+            android:strokeColor="@color/outline"
+            android:strokeWidth="1.5"
+            android:strokeLineJoin="round"
+            android:pathData="M26,16 h44 v62 l-7.33,-4.5 l-7.34,4.5 l-7.33,-4.5 l-7.34,4.5 l-7.33,-4.5 l-7.33,4.5 Z" />
+        <!-- Gold receipt header bar -->
+        <path
+            android:strokeColor="@color/gold"
+            android:strokeWidth="4.5"
+            android:strokeLineCap="round"
+            android:pathData="M35,28 h26" />
+        <!-- Receipt item lines -->
+        <path
+            android:strokeColor="@color/muted"
+            android:strokeAlpha="0.55"
+            android:strokeWidth="2.8"
+            android:strokeLineCap="round"
+            android:pathData="M35,39 h26 M35,48 h20 M35,57 h15" />
+    </group>
+    <!-- Mint check badge -->
+    <path
+        android:fillColor="@color/mint"
+        android:strokeColor="@color/surface"
+        android:strokeWidth="2.5"
+        android:pathData="M71,62 a12,12 0 1,0 0.01,0 Z" />
+    <path
+        android:strokeColor="@color/ink"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M65.5,73.5 l4,4 l7.5,-8.5" />
+    <!-- Lavender accent sparkle -->
+    <path
+        android:strokeColor="@color/lavender"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M16,30 v8 M12,34 h8" />
+    <path
+        android:strokeColor="@color/gold"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M80,22 v6 M77,25 h6" />
+</vector>

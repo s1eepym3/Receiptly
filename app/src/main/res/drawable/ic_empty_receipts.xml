@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- soft halo -->
+    <path
+        android:fillColor="#1AF6C85F"
+        android:pathData="M60,8 a52,52 0 1,0 0.01,0 Z"/>
+    <!-- receipt body -->
+    <path
+        android:fillColor="@color/paper"
+        android:strokeColor="@color/outline"
+        android:strokeWidth="1.5"
+        android:strokeLineJoin="round"
+        android:pathData="M34,18 h52 v78 l-8.67,-6 l-8.66,6 l-8.67,-6 l-8.66,6 l-8.67,-6 l-8.67,6 Z"/>
+    <!-- header bar -->
+    <path
+        android:strokeColor="@color/gold"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:pathData="M46,34 h28"/>
+    <!-- text lines -->
+    <path
+        android:strokeColor="@color/muted"
+        android:strokeAlpha="0.55"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M46,48 h28 M46,58 h28 M46,68 h16"/>
+    <!-- mint check badge -->
+    <path
+        android:fillColor="@color/mint"
+        android:strokeColor="@color/background"
+        android:strokeWidth="3"
+        android:pathData="M88,80 a14,14 0 1,0 0.01,0 Z"/>
+    <path
+        android:strokeColor="@color/ink"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M81,87 l5,5 l9,-10"/>
+    <!-- sparkles -->
+    <path
+        android:strokeColor="@color/lavender"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M20,40 v10 M15,45 h10"/>
+    <path
+        android:strokeColor="@color/gold"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M100,26 v8 M96,30 h8"/>
+</vector>

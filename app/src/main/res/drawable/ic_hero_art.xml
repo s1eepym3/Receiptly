@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Decorative hero art: concentric rings and a tilted receipt, drawn in low-alpha ink so it sits on Honey Gold without competing with the amount. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="128dp"
+    android:height="128dp"
+    android:viewportWidth="128"
+    android:viewportHeight="128">
+    <path
+        android:fillColor="#0F121315"
+        android:pathData="M72,8 a56,56 0 1,0 0.01,0 Z"/>
+    <path
+        android:fillColor="#10121315"
+        android:pathData="M72,32 a32,32 0 1,0 0.01,0 Z"/>
+    <group
+        android:pivotX="84"
+        android:pivotY="60"
+        android:rotation="10">
+        <path
+            android:fillColor="#26121315"
+            android:pathData="M62,26 h44 v64 l-7.33,-5.5 l-7.34,5.5 l-7.33,-5.5 l-7.34,5.5 l-7.33,-5.5 l-7.33,5.5 Z"/>
+        <path
+            android:strokeColor="#59121315"
+            android:strokeWidth="3.5"
+            android:strokeLineCap="round"
+            android:pathData="M72,42 h24 M72,53 h24 M72,64 h14"/>
+    </group>
+</vector>

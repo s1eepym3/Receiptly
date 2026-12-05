@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- soft lavender halo -->
+    <path
+        android:fillColor="#1FA997FA"
+        android:pathData="M60,8 a52,52 0 1,0 0.01,0 Z" />
+    <!-- paper receipt body -->
+    <path
+        android:fillColor="@color/paper"
+        android:strokeColor="@color/outline"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.5"
+        android:pathData="M34,18 h52 v64 l-8.67,-5 l-8.66,5 l-8.67,-5 l-8.66,5 l-8.67,-5 l-8.67,5 Z" />
+    <!-- lavender header bar -->
+    <path
+        android:strokeColor="@color/lavender"
+        android:strokeLineCap="round"
+        android:strokeWidth="5"
+        android:pathData="M46,33 h28" />
+    <!-- item lines -->
+    <path
+        android:strokeAlpha="0.55"
+        android:strokeColor="@color/muted"
+        android:strokeLineCap="round"
+        android:strokeWidth="3"
+        android:pathData="M46,45 h28 M46,55 h20" />
+    <!-- participant circles at bottom -->
+    <path
+        android:fillColor="@color/lavender"
+        android:strokeColor="@color/background"
+        android:strokeWidth="3"
+        android:pathData="M38,76 a13,13 0 1,0 0.01,0 Z" />
+    <path
+        android:fillColor="@color/gold"
+        android:strokeColor="@color/background"
+        android:strokeWidth="3"
+        android:pathData="M60,76 a13,13 0 1,0 0.01,0 Z" />
+    <path
+        android:fillColor="@color/mint"
+        android:strokeColor="@color/background"
+        android:strokeWidth="3"
+        android:pathData="M82,76 a13,13 0 1,0 0.01,0 Z" />
+    <!-- subtle person heads inside circles -->
+    <path
+        android:fillColor="@color/ink"
+        android:pathData="M38,83 a3.2,3.2 0 1,0 0.01,0 Z M60,83 a3.2,3.2 0 1,0 0.01,0 Z M82,83 a3.2,3.2 0 1,0 0.01,0 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="@color/ink"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.2"
+        android:pathData="M32.5,95 c1.5,-3 9.5,-3 11,0 M54.5,95 c1.5,-3 9.5,-3 11,0 M76.5,95 c1.5,-3 9.5,-3 11,0" />
+</vector>

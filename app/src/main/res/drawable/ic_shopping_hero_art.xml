@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Decorative mint hero art: concentric rings, shopping basket, and checklist marks in low-alpha ink. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="128dp"
+    android:height="128dp"
+    android:viewportWidth="128"
+    android:viewportHeight="128">
+    <path
+        android:fillColor="#0F121315"
+        android:pathData="M72,10 a54,54 0 1,0 0.01,0 Z" />
+    <path
+        android:fillColor="#12121315"
+        android:pathData="M72,34 a30,30 0 1,0 0.01,0 Z" />
+    <group
+        android:pivotX="82"
+        android:pivotY="60"
+        android:rotation="-6">
+        <!-- basket body -->
+        <path
+            android:fillColor="#22121315"
+            android:pathData="M50,48 h60 l-6,36 h-48 Z" />
+        <!-- basket rim -->
+        <path
+            android:strokeColor="#48121315"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="3.5"
+            android:pathData="M46,48 h68 M64,48 L76,26 M96,48 L84,26" />
+        <!-- checklist lines inside basket -->
+        <path
+            android:strokeColor="#54121315"
+            android:strokeLineCap="round"
+            android:strokeWidth="3.2"
+            android:pathData="M62,62 h28 M62,72 h20" />
+    </group>
+    <!-- check badge -->
+    <path
+        android:fillColor="#33121315"
+        android:pathData="M58,82 a12,12 0 1,0 0.01,0 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#66121315"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.8"
+        android:pathData="M52,93 l4,4 l8,-8" />
+</vector>

@@ -1,0 +1,20 @@
+<resources>
+    <color name="background">#FFF9ED</color>
+    <color name="surface">#F5EFE3</color>
+    <color name="card">#FFFFFF</color>
+    <color name="elevated">#EDE5D7</color>
+    <color name="outline">#C9BEAA</color>
+    <color name="gold">#F6C85F</color>
+    <color name="mint">#78D9B2</color>
+    <color name="lavender">#A997FA</color>
+    <color name="coral">#FF8585</color>
+    <color name="ink">#121315</color>
+    <color name="text">#202124</color>
+    <color name="muted">#625E56</color>
+    <color name="paper">#F8F3E9</color>
+    <color name="paper_ink">#121315</color>
+    <color name="accent_gold">#7A5600</color>
+    <color name="accent_mint">#12775A</color>
+    <color name="accent_lavender">#5B45C9</color>
+    <color name="accent_coral">#B4232C</color>
+</resources>
