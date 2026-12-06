@@ -26,7 +26,7 @@ object ReceiptLogic {
         "des" to 12, "desember" to 12, "dec" to 12, "december" to 12
     )
 
-    private val UNIT_WORDS = "pcs|pc|bh|buah|bks|bungkus|btl|botol|ktk|kotak|box|pak|pack|sak|kg|gr|g|ons|ltr|liter|l|ml|porsi|cup|gls|gelas|piring|mangkok|lsn|lusin|dus|krt|karton|sachet|sct|strip|tablet|tab|roll|lembar|lbr|set|unit"
+    private val UNIT_WORDS = "pcs|pc|bh|buah|bks|bungkus|btl|botol|ktk|kotak|box|pak|pack|sak|kg|gr|g|ons|ltr|liter|l|ml|porsi|cup|gls|gelas|piring|mangkok|lsn|lusin|dus|krt|karton|sachet|sct|strip|tablet|tab|roll|lembar|lbr|set|unit|rente|renteng"
 
     fun money(text: String): Long? {
         val clean = text.trim()
@@ -125,7 +125,8 @@ object ReceiptLogic {
         val change: Long? = null,
         val ambiguousTotals: List<Long> = emptyList(),
         val ambiguousDates: List<String> = emptyList(),
-        val merchantUncertain: Boolean = false
+        val merchantUncertain: Boolean = false,
+        val derivedTotal: Long? = null
     )
 
     private fun stripBorders(line: String): String =
@@ -153,7 +154,7 @@ object ReceiptLogic {
         allowExplicitZero: Boolean = false
     ): Pair<Int, Long>? {
         val regex = Regex(
-            "(?:^|\\s)((?:Rp\\.?|IDR)\\s*)?([0-9]{1,3}(?:\\.[0-9]{3})+(?:,00)?|[0-9]{1,3}(?:,[0-9]{3})+(?:\\.00)?|[0-9]+(?:[.,]00)?)(?:\\s*(?:,-|/-))?\\s*$",
+            "(?:^|[\\s:=])((?:Rp\\.?|IDR)\\s*)?([0-9]{1,3}(?:\\.[0-9]{3})+(?:,00)?|[0-9]{1,3}(?:,[0-9]{3})+(?:\\.00)?|[0-9]+(?:[.,]00)?)(?:\\s*(?:,-|/-))?\\s*$",
             RegexOption.IGNORE_CASE
         )
         val match = regex.find(line) ?: return null
@@ -205,6 +206,45 @@ object ReceiptLogic {
         return kotlin.math.abs(derived - lineTotal) <= tolerance
     }
 
+    private const val MONEY_TOKEN =
+        "(?:(?:Rp\\.?|IDR)\\s*)?(?:[0-9]{1,3}(?:\\.[0-9]{3})+(?:,00)?|[0-9]{1,3}(?:,[0-9]{3})+(?:\\.00)?|[0-9]+(?:[.,]00)?)(?:\\s*(?:,-|/-))?"
+
+    private val priceFirstExpression = Regex(
+        "^(?:(.+?)\\s+)?($MONEY_TOKEN)\\s*[x×*]\\s*([0-9]+(?:[.,][0-9]{1,3})?)" +
+            "(?:\\s*($UNIT_WORDS)\\b)?(?:\\s*=\\s*($MONEY_TOKEN)|\\s+($MONEY_TOKEN))?$",
+        RegexOption.IGNORE_CASE
+    )
+    private val expressionBreak = Regex("(?i)[x×*=]\\s*$")
+    private val expressionContinuation = Regex("(?i)^\\s*(?:[x×*](?=\\s*\\d)|=)")
+
+    private fun priceFirstCandidate(expression: String): Candidate? {
+        val match = priceFirstExpression.matchEntire(expression) ?: return null
+        val (name, priceText, quantityText, unit, explicitTotal, spacedTotal) = match.destructured
+        val price = money(priceText) ?: return null
+        val count = quantity(quantityText) ?: return null
+        val printed = explicitTotal.ifEmpty { spacedTotal }.takeIf(String::isNotEmpty)?.let {
+            money(it) ?: return null
+        }
+        if (unit.isEmpty()) {
+            // Without a unit after the quantity, a valid quantity-first reading takes precedence.
+            if (quantity(priceText) != null || printed == null ||
+                safeDerivedAmount(count, price) != printed
+            ) return null
+        } else if (spacedTotal.isNotEmpty() && safeDerivedAmount(count, price) != printed) {
+            return null
+        }
+        val cleanName = name.trimEnd(':', '-', ' ')
+        if (name.isNotEmpty() && cleanName.count(Char::isLetter) < 2) return null
+        return Candidate(
+            name = cleanName.take(150),
+            amount = printed,
+            quantityMilli = count,
+            unit = unit.lowercase(Locale.ROOT).ifEmpty { null },
+            unitPrice = price,
+            derivedAmount = if (printed == null) safeDerivedAmount(count, price) else null
+        )
+    }
+
     fun parse(raw: String): Parsed {
         val lines = raw.lineSequence()
             .map { it.trim() }
@@ -219,6 +259,8 @@ object ReceiptLogic {
         val phoneNumberLine = Regex("^(?:\\+?62|0)[0-9\\s()\\-]{7,15}$")
         val cityPostalLine = Regex("(?i)^[a-z\\s.,-]+\\b\\d{5}\\b$")
         val subtotalLabel = Regex("(?i)^(?:sub\\s*[- ]?\\s*total|subtotal)\\b")
+        val registerCount = Regex("(?i)\\b(?:brs\\s*[:=]\\s*\\d+|qty\\s*[:=]\\s*\\d+(?:[.,]\\d{1,3})?)(?=[\\s/|]|$)")
+        val registerRowCount = Regex("(?i)\\bbrs\\s*[:=]\\s*(\\d+)\\b")
         val totalCountLabel = Regex("(?i)^(?:total\\s*[:\\-]?\\s*(?:\\d+\\s*(?:item|items|qty|barang|produk|pcs|pc|bh|buah|unit|porsi|cup)|(?:item|items|qty|barang|produk|unit|kuantitas|jenis|pcs|porsi))\\b|qty\\s*total|jml\\s*item|jumlah\\s*(?:item|barang|qty))\\b")
         val discountLabel = Regex("(?i)^(?:diskon|discount|disc\\.?|potongan|hemat|anda\\s+hemat|total\\s+hemat|voucher|promo|cashback)\\b")
         val paidLabel = Regex("(?i)^(?:total\\s+(?:tunai|bayar\\s+tunai)|bayar\\s+tunai|tunai|cash|uang\\s*tunai|bayar|dibayar|nominal\\s*bayar|pembayaran|qris|gopay|ovo|dana|shopeepay|linkaja|debit|kredit|kartu|edc|transfer|non\\s*tunai|e-wallet)\\b")
@@ -276,12 +318,17 @@ object ReceiptLogic {
         val grandTotals = mutableListOf<Long>()
         val plainTotals = mutableListOf<Long>()
         val subtotals = mutableListOf<Long>()
+        val summaryAmounts = mutableListOf<Long>()
+        val summaryRowCounts = mutableListOf<Int>()
+        var hasRegisterSummary = false
+        var hasUnresolvedSummary = false
+        var hasUnresolvedAdjustment = false
         var taxFeeSum = 0L
         var hasTaxFee = false
         var discountSum = 0L
         var hasDiscount = false
-        var paidValue: Long? = null
-        var changeValue: Long? = null
+        val paidValues = mutableSetOf<Long>()
+        val changeValues = mutableSetOf<Long>()
         val labeledDates = mutableListOf<String>()
         val unlabeledDates = mutableListOf<String>()
         val consumedIndices = mutableSetOf<Int>()
@@ -332,6 +379,26 @@ object ReceiptLogic {
                     firstTotalOrPaymentIdx = minOf(firstTotalOrPaymentIdx, i)
                     resolveLineAmount()?.let { subtotals.add(it) }
                 }
+                registerCount.find(stripped)?.range?.first == 0 -> {
+                    consumedIndices.add(i)
+                    firstTotalOrPaymentIdx = minOf(firstTotalOrPaymentIdx, i)
+                    hasRegisterSummary = true
+                    registerRowCount.find(stripped)?.groupValues?.get(1)
+                        ?.toIntOrNull()?.let(summaryRowCounts::add)
+                    val remainder = stripped.replace(registerCount, "").trim(' ', '/', '|', ':', '=')
+                    if (remainder.isEmpty()) {
+                        val nextIndex = i + 1
+                        if (nextIndex in lines.indices && nextIndex !in consumedIndices) {
+                            isPureMoneyLine(lines[nextIndex])?.let {
+                                summaryAmounts.add(it)
+                                consumedIndices.add(nextIndex)
+                            }
+                        }
+                    } else {
+                        val printed = isPureMoneyLine(remainder)
+                        if (printed == null) hasUnresolvedSummary = true else summaryAmounts.add(printed)
+                    }
+                }
                 totalCountLabel.containsMatchIn(stripped) -> {
                     consumedIndices.add(i)
                     firstTotalOrPaymentIdx = minOf(firstTotalOrPaymentIdx, i)
@@ -342,7 +409,7 @@ object ReceiptLogic {
                     resolveLineAmount(extractDiscount = true)?.let {
                         hasDiscount = true
                         discountSum = (discountSum + it).coerceAtMost(MAX_MONEY)
-                    }
+                    } ?: run { hasUnresolvedAdjustment = true }
                 }
                 taxFeeLabel.containsMatchIn(stripped) -> {
                     consumedIndices.add(i)
@@ -350,12 +417,12 @@ object ReceiptLogic {
                     resolveLineAmount()?.let {
                         hasTaxFee = true
                         taxFeeSum = (taxFeeSum + it).coerceAtMost(MAX_MONEY)
-                    }
+                    } ?: run { hasUnresolvedAdjustment = true }
                 }
                 changeLabel.containsMatchIn(stripped) -> {
                     consumedIndices.add(i)
                     firstTotalOrPaymentIdx = minOf(firstTotalOrPaymentIdx, i)
-                    resolveLineAmount()?.let { if (changeValue == null) changeValue = it }
+                    resolveLineAmount()?.let(changeValues::add)
                 }
                 grandTotalLabel.containsMatchIn(stripped) -> {
                     consumedIndices.add(i)
@@ -365,7 +432,7 @@ object ReceiptLogic {
                 paidLabel.containsMatchIn(stripped) -> {
                     consumedIndices.add(i)
                     firstTotalOrPaymentIdx = minOf(firstTotalOrPaymentIdx, i)
-                    resolveLineAmount()?.let { if (paidValue == null) paidValue = it }
+                    resolveLineAmount()?.let(paidValues::add)
                 }
                 plainTotalLabel.containsMatchIn(stripped) -> {
                     consumedIndices.add(i)
@@ -400,9 +467,41 @@ object ReceiptLogic {
             else -> null to emptyList()
         }
 
+        val priceFirstRows = mutableMapOf<Int, Pair<Candidate, Int>>()
+        val priceFirstFragments = mutableSetOf<Int>()
+        var row = 0
+        while (row < minOf(lines.size, firstTotalOrPaymentIdx)) {
+            if (row in consumedIndices || extractDateFromLine(lines[row]) != null) {
+                row++
+                continue
+            }
+            var expression = lines[row]
+            var end = row
+            var candidate = priceFirstCandidate(expression)
+            val lastFragment = minOf(row + 2, lines.lastIndex, firstTotalOrPaymentIdx - 1)
+            for (nextIndex in row + 1..lastFragment) {
+                if (candidate?.amount != null) break
+                val next = lines[nextIndex]
+                if (nextIndex in consumedIndices || extractDateFromLine(next) != null) break
+                if (!expressionBreak.containsMatchIn(expression) && !expressionContinuation.containsMatchIn(next)) break
+                expression += " $next"
+                priceFirstCandidate(expression)?.let {
+                    candidate = it
+                    end = nextIndex
+                }
+            }
+            candidate?.let {
+                priceFirstRows[row] = it.copy(rawLine = lines.subList(row, end + 1).joinToString(" | ")) to end
+                priceFirstFragments.addAll(row + 1..end)
+                row = end
+            }
+            row++
+        }
+
         fun isContinuationQtyLine(idx: Int): Boolean {
             if (idx !in lines.indices || idx in consumedIndices) return false
             val line = lines[idx]
+            if (priceFirstRows[idx]?.first?.name?.isEmpty() == true) return true
             if (twoLineQtyPrice.matches(line)) return true
             val spaceTwo = twoLineSpaceQtyPriceTotal.matchEntire(line)
             if (spaceTwo != null) {
@@ -428,7 +527,7 @@ object ReceiptLogic {
             val line = lines[idx]
             if (extractDateFromLine(line) != null) return false
             if (isPureMoneyLine(line) != null) return true
-            if (isContinuationQtyLine(idx)) return true
+            if (isContinuationQtyLine(idx) || idx in priceFirstRows) return true
             if (inlineQtyPriceEnd.matches(line)) return true
             val spaceInline = inlineSpaceQtyPriceTotalEnd.matchEntire(line)
             if (spaceInline != null) {
@@ -480,6 +579,39 @@ object ReceiptLogic {
                 idx++
                 continue
             }
+            if (idx in priceFirstFragments) {
+                idx++
+                continue
+            }
+
+            // Price-first details can be on the name row, the next row, or after a wrapped name.
+            val directPriceRow = priceFirstRows[idx]
+            val nextPriceRow = priceFirstRows[idx + 1]
+            val followingPriceRow = priceFirstRows[idx + 2]
+            fun canBeNamePart(index: Int): Boolean =
+                index in lines.indices && index !in consumedIndices && index !in priceFirstFragments &&
+                    index !in priceFirstRows && lines[index].count(Char::isLetter) >= 2 &&
+                    extractDateFromLine(lines[index]) == null &&
+                    extractTrailingMoney(lines[index], requireMinHundredWithoutCurrency = true) == null &&
+                    !isContinuationQtyLine(index)
+
+            val priceRow = when {
+                directPriceRow?.first?.name?.isNotEmpty() == true -> idx to directPriceRow
+                canBeNamePart(idx) && nextPriceRow != null -> idx + 1 to nextPriceRow
+                canBeNamePart(idx) && canBeNamePart(idx + 1) && followingPriceRow?.first?.name?.isEmpty() == true ->
+                    idx + 2 to followingPriceRow
+                else -> null
+            }
+            if (priceRow != null) {
+                val (detailIndex, details) = priceRow
+                val (candidate, endIndex) = details
+                val name = (lines.subList(idx, detailIndex) + candidate.name)
+                    .joinToString(" ").trim().trimEnd(':', '-', ' ').take(150)
+                items.add(candidate.copy(name = name, rawLine = lines.subList(idx, endIndex + 1).joinToString(" | ")))
+                idx = endIndex + 1
+                continue
+            }
+
             if (isPureMoneyLine(line) != null || isContinuationQtyLine(idx)) {
                 idx++
                 continue
@@ -885,19 +1017,42 @@ object ReceiptLogic {
             idx++
         }
 
+        // An unlabeled summary amount needs corroboration from the item ledger.
+        // Use cash less change only when both were read, and never override a labeled total.
+        val itemSum = items.takeIf { it.isNotEmpty() && it.all { item -> item.amount != null } }
+            ?.sumOf { requireNotNull(it.amount) }
+        val paymentUnambiguous = paidValues.size <= 1 && changeValues.size <= 1
+        val cashLessChange = paidValues.singleOrNull()?.let { paid -> changeValues.singleOrNull()?.let { paid - it } }
+        val ledgerTotal = itemSum?.takeIf { sum ->
+            !hasUnresolvedAdjustment && summaryRowCounts.all { it == items.size } &&
+                subtotals.all { it == sum } && items.all { item ->
+                    item.quantityMilli == null || item.unitPrice == null ||
+                        amountsPlausiblyConsistent(item.quantityMilli, item.unitPrice, requireNotNull(item.amount))
+                }
+        }?.let { it + taxFeeSum - discountSum }?.takeIf { it in 0..MAX_MONEY }
+        val summaryTotal = summaryAmounts.distinct().singleOrNull()?.takeIf {
+            !hasUnresolvedSummary && paymentUnambiguous && it == ledgerTotal &&
+                (cashLessChange == null || it == cashLessChange)
+        }
+        val derivedTotal = ledgerTotal?.takeIf {
+            resolvedTotal == null && ambiguous.isEmpty() && hasRegisterSummary &&
+                !hasUnresolvedSummary && summaryAmounts.isEmpty() && it == cashLessChange
+        }
+
         return Parsed(
             merchant = merchant,
             date = detectedDate,
-            total = resolvedTotal,
+            total = resolvedTotal ?: summaryTotal.takeIf { ambiguous.isEmpty() },
             items = items,
             subtotal = subtotals.lastOrNull(),
             taxOrFee = if (hasTaxFee) taxFeeSum else null,
             discount = if (hasDiscount) discountSum else null,
-            paid = paidValue,
-            change = changeValue,
+            paid = paidValues.firstOrNull(),
+            change = changeValues.firstOrNull(),
             ambiguousTotals = ambiguous,
             ambiguousDates = ambiguousDates,
-            merchantUncertain = merchantUncertain
+            merchantUncertain = merchantUncertain,
+            derivedTotal = derivedTotal
         )
     }
 

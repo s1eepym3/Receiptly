@@ -797,7 +797,8 @@
 <string name="review_item_not_radar">Tidak di Radar</string>
 <string name="review_item_unit_price_approx">Harga satuan: ≈ %1$s / %2$s</string>
 <string name="review_item_qty_missing_hint">Qty kosong · akan disimpan belum terverifikasi</string>
-<string name="review_item_printed_price_hint">Tercetak: %1$s</string>
+<string name="review_item_printed_price_hint">Harga satuan tercetak: %1$s</string>
+<string name="review_ocr_derived_total">Saran total %1$s dihitung dari jumlah item dan cocok dengan pembayaran dikurangi kembalian. Periksa total pada struk sebelum menyimpan.</string>
 <string name="review_err_merchant_required">Nama toko wajib diisi</string>
 <string name="review_err_date_format">Gunakan format YYYY-MM-DD (atau DD-MM-YYYY)</string>
 <string name="review_err_total_invalid">Nominal rupiah tidak valid</string>

@@ -1958,7 +1958,8 @@ class MainActivity : AppCompatActivity() {
             restoredNotes=obj.optString("notes"),
             restoredPhotoRemoved=obj.optBoolean("photoRemoved",false),
             restoredItems=seeds,
-            restoredDirty=obj.optBoolean("dirty",true)
+            restoredDirty=obj.optBoolean("dirty",true),
+            restoredDerivedTotal=obj.optLong("derivedTotal", -1L).takeIf{it>=0L}
         )
     }
 
@@ -1973,7 +1974,8 @@ class MainActivity : AppCompatActivity() {
         restoredNotes:String?=null,
         restoredPhotoRemoved:Boolean=false,
         restoredItems:List<DraftItemSeed>?=null,
-        restoredDirty:Boolean?=null
+        restoredDirty:Boolean?=null,
+        restoredDerivedTotal:Long?=null
     ){
         val owner=ws?.owner?:return
         draftPhoto=photo
@@ -1982,6 +1984,7 @@ class MainActivity : AppCompatActivity() {
         reviewDirty=restoredDirty?:(existing==null && (raw.isNotBlank()||photo!=null))
         val b=frame(getString(if(existing==null)R.string.review_title_new else R.string.review_title_edit),getString(R.string.ui_text_128),true)
         val parsed=if(raw.isNotBlank()&&existing==null&&restoredItems==null)ReceiptLogic.parse(raw) else null
+        val derivedTotal=parsed?.derivedTotal?:restoredDerivedTotal
 
         // 1. Compact image preview first
         val photoSection=column()
@@ -2062,7 +2065,7 @@ class MainActivity : AppCompatActivity() {
             totalField=formField(
                 metaCard,
                 getString(R.string.ui_text_124),
-                restoredTotal?:existing?.total?.toString()?:parsed?.total?.toString().orEmpty(),
+                restoredTotal?:existing?.total?.toString()?:(parsed?.total?:derivedTotal)?.toString().orEmpty(),
                 InputType.TYPE_CLASS_NUMBER,
                 imeOptions=EditorInfo.IME_ACTION_NEXT,
                 boxBgColorRes=R.color.card,
@@ -2107,6 +2110,10 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
+        if(derivedTotal!=null){
+            note(b,getString(R.string.review_ocr_derived_total,money(derivedTotal)))
+        }
+
         // 3. Concise OCR uncertainty, detected metadata, and reconciliation warnings
         if(parsed!=null){
             val warnings=mutableListOf<String>()
@@ -2122,14 +2129,16 @@ class MainActivity : AppCompatActivity() {
             }
             if(parsed.ambiguousTotals.size>1){
                 warnings.add(getString(R.string.review_ocr_ambiguous_totals,parsed.ambiguousTotals.joinToString(" / ",transform=::money)))
-            }else if(parsed.total==null){
+            }else if(parsed.total==null && derivedTotal==null){
                 warnings.add(getString(R.string.review_ocr_missing_total))
             }
             if(parsed.items.isEmpty()){
                 warnings.add(getString(R.string.review_ocr_no_items))
             }else{
                 val derivedCount=parsed.items.count{it.amount==null && it.derivedAmount!=null}
-                val incompleteCount=parsed.items.count{it.quantityMilli==null || (it.amount==null && it.derivedAmount==null)}
+                val incompleteCount=parsed.items.count{
+                    it.quantityMilli==null || it.unit.isNullOrBlank() || (it.amount==null && it.derivedAmount==null)
+                }
                 if(derivedCount>0){
                     warnings.add(getString(R.string.review_ocr_derived_items_note,derivedCount))
                 }
@@ -2311,12 +2320,12 @@ class MainActivity : AppCompatActivity() {
                 val hintParts=mutableListOf<String>()
                 if(rowObj.isDerivedAmount && aVal!=null && qVal!=null && rowObj.unitPriceHint!=null){
                     hintParts.add(getString(R.string.review_item_derived_hint,money(aVal),qty(qVal),money(rowObj.unitPriceHint)))
-                }else if(derivedPerUnit!=null){
+                }else if(derivedPerUnit!=null && derivedPerUnit!=rowObj.unitPriceHint){
                     hintParts.add(getString(R.string.review_item_unit_price_approx,money(derivedPerUnit),uVal))
                 }else if(qText.isBlank() && aVal!=null && nOk){
                     hintParts.add(getString(R.string.review_item_qty_missing_hint))
                 }
-                if(!rowObj.isDerivedAmount && rowObj.unitPriceHint!=null && rowObj.unitPriceHint!=derivedPerUnit){
+                if(!rowObj.isDerivedAmount && rowObj.unitPriceHint!=null){
                     hintParts.add(getString(R.string.review_item_printed_price_hint,money(rowObj.unitPriceHint)))
                 }
                 unitPriceHintView.text=hintParts.joinToString(" · ")
@@ -2408,10 +2417,11 @@ class MainActivity : AppCompatActivity() {
                     DraftItemSeed(
                         name=it.name,
                         quantity=it.quantityMilli?.let(::qty).orEmpty(),
-                        unit=it.unit?:"pcs",
+                        unit=it.unit.orEmpty(),
                         amount=effectiveAmount?.toString().orEmpty(),
                         unitPriceHint=it.unitPrice,
-                        verified=!isDerived && it.quantityMilli!=null && it.amount!=null,
+                        verified=false,
+                        userToggledVerify=true,
                         isDerivedAmount=isDerived
                     )
                 )
@@ -2441,6 +2451,7 @@ class MainActivity : AppCompatActivity() {
                 put("merchant",merchantField.text())
                 put("date",dateField.text())
                 put("total",totalField.text())
+                put("derivedTotal",derivedTotal)
                 put("category",selectedCategory)
                 put("notes",notesField.text())
                 put("dirty",reviewDirty)
