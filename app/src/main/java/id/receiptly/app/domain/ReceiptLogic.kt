@@ -259,7 +259,7 @@ object ReceiptLogic {
         val phoneNumberLine = Regex("^(?:\\+?62|0)[0-9\\s()\\-]{7,15}$")
         val cityPostalLine = Regex("(?i)^[a-z\\s.,-]+\\b\\d{5}\\b$")
         val subtotalLabel = Regex("(?i)^(?:sub\\s*[- ]?\\s*total|subtotal)\\b")
-        val registerCount = Regex("(?i)\\b(?:brs\\s*[:=]\\s*\\d+|qty\\s*[:=]\\s*\\d+(?:[.,]\\d{1,3})?)(?=[\\s/|]|$)")
+        val registerCount = Regex("(?i)\\b(?:brs\\s*[:=]\\s*\\d+|qty\\s*[:=]\\s*\\d+(?:[.,]\\d{1,3})?)(?=[\\s,/|]|$)")
         val registerRowCount = Regex("(?i)\\bbrs\\s*[:=]\\s*(\\d+)\\b")
         val totalCountLabel = Regex("(?i)^(?:total\\s*[:\\-]?\\s*(?:\\d+\\s*(?:item|items|qty|barang|produk|pcs|pc|bh|buah|unit|porsi|cup)|(?:item|items|qty|barang|produk|unit|kuantitas|jenis|pcs|porsi))\\b|qty\\s*total|jml\\s*item|jumlah\\s*(?:item|barang|qty))\\b")
         val discountLabel = Regex("(?i)^(?:diskon|discount|disc\\.?|potongan|hemat|anda\\s+hemat|total\\s+hemat|voucher|promo|cashback)\\b")
@@ -269,7 +269,7 @@ object ReceiptLogic {
         val changeLabel = Regex("(?i)^(?:kembali(?:an)?|change|uang\\s*kembali)\\b")
         val taxFeeLabel = Regex("(?i)^(?:pajak|ppn(?:\\s*\\d+%?)?|pb1(?:\\s*\\d+%?)?|tax|vat|service(?:\\s*charge)?|biaya\\s*(?:layanan|admin|kemasan|pengiriman|aplikasi|kirim|bungkus|tambahan)|ongkir|ongkos\\s*kirim|pembulatan|rounding)\\b")
         val taxBreakdownMetaLabel = Regex("(?i)^(?:dpp|harga\\s+jual|nilai\\s+lain)\\b")
-        val trxMetaLabel = Regex("(?i)^(?:no\\.?\\s*(?:struk|nota|bon|trx|transaksi|ref|referensi|faktur|inv|invoice|order|antrian|meja|telp|hp|pelanggan|member|kartu|approval|batch|trace)?\\b|trx\\s*(?:id|no)?\\b|order\\s*(?:id|no)?\\b|ref(?:\\s*no)?\\b|meja\\b|table\\b|tangga(?:[l|i1](?=$|[^\\p{L}])|$)|tgl\\.?\\b|date\\b|waktu|time\\b|jam\\b|kasir|cashier|operator|pelayan|waiter|server|staff|petugas|shift\\b|mode\\b|tipe\\b|type\\b|layanan\\b|jenis\\s+(?:order|pesanan)\\b|order\\s*type\\b|pos\\b|terminal\\b|member\\b|pelanggan|customer\\b|tamu|guest\\b|pax\\b|dine\\s*in\\b|take\\s*away\\b|takeaway\\b|delivery\\b|queue\\b|antrian\\b|npwp\\b)")
+        val trxMetaLabel = Regex("(?i)^(?:no\\.?\\s*(?:struk|nota|bon|trx|transaksi|ref|referensi|faktur|inv|invoice|order|antrian|meja|telp|hp|pelanggan|member|kartu|approval|batch|trace)?\\b|trx\\s*(?:id|no)?\\b|order\\s*(?:id|no)?\\b|ref(?:\\s*no)?\\b|meja\\b|table\\b|tangga(?:[l|i1](?=$|[^\\p{L}])|$)|tgl\\.?\\b|date\\b|waktu|time\\b|jam\\b|kasir|cashier|operator|pelayan|waiter|server|staff|petugas|shift\\b|mode\\b|tipe\\b|type\\b|layanan\\b|jenis\\s+(?:order|pesanan)\\b|order\\s*type\\b|pos\\b|terminal\\b|member\\b|pel\\b|pelanggan|customer\\b|tamu|guest\\b|pax\\b|dine\\s*in\\b|take\\s*away\\b|takeaway\\b|delivery\\b|queue\\b|antrian\\b|npwp\\b)")
         val standaloneCountMeta = Regex("(?i)^\\d+\\s*(?:item|items|barang|produk|menu|jenis|pcs|porsi)\\s*$")
         val footerPromoLabel = Regex("(?i)^(?:terima\\s*kasih|thank\\s*you|thanks\\b|selamat\\s+(?:datang|menikmati|berbelanja)|sampai\\s+jumpa|please\\s+come\\s+again|follow\\s+(?:us|ig)|saran\\s*(?:&|dan)\\s*kritik|kritik\\s*(?:&|dan)\\s*saran|layanan\\s+konsumen|call\\s+center|hotline|barang\\s+yang\\s+sudah\\s+dibeli|harga\\s+sudah\\s+termasuk|simpan\\s+struk|berlaku\\s+s/?d|wifi\\b|password\\b|kunjungi\\b|powered\\s+by\\b)")
         val promoDateLine = Regex("(?i)\\b(?:berlaku|promo|exp|expired|kadaluarsa|periode|undian|s/d|s\\.d\\.|hingga)\\b")
@@ -385,7 +385,7 @@ object ReceiptLogic {
                     hasRegisterSummary = true
                     registerRowCount.find(stripped)?.groupValues?.get(1)
                         ?.toIntOrNull()?.let(summaryRowCounts::add)
-                    val remainder = stripped.replace(registerCount, "").trim(' ', '/', '|', ':', '=')
+                    val remainder = stripped.replace(registerCount, "").trim(' ', ',', '/', '|', ':', '=')
                     if (remainder.isEmpty()) {
                         val nextIndex = i + 1
                         if (nextIndex in lines.indices && nextIndex !in consumedIndices) {

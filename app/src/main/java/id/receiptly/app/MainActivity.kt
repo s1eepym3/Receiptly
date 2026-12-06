@@ -65,6 +65,7 @@ import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import id.receiptly.app.data.*
 import id.receiptly.app.domain.ReceiptLogic
+import id.receiptly.app.domain.ReceiptOcrRows
 import id.receiptly.app.ui.PriceRadarCoordinator
 import id.receiptly.app.ui.ReceiptlyUi
 import id.receiptly.app.ui.ReconciliationCoordinator
@@ -1877,13 +1878,29 @@ class MainActivity : AppCompatActivity() {
                             showOcrFallback(f,isEmpty=false)
                             return@addOnCompleteListener
                         }
-                        val raw=task.result?.text.orEmpty()
+                        val result=task.result
+                        val raw=result?.text.orEmpty()
                         if(raw.isBlank()){
                             showOcrFallback(f,isEmpty=true)
                             return@addOnCompleteListener
                         }
+                        val ocrLines=result?.textBlocks.orEmpty().asSequence().flatMap{it.lines.asSequence()}
+                            .take(501).toList()
+                        val fragments=ocrLines.mapNotNull{line->
+                            val points=line.cornerPoints?.takeIf{it.size==4}?:return@mapNotNull null
+                            val left=(points[0].x+points[3].x)/2.0
+                            val right=(points[1].x+points[2].x)/2.0
+                            val leftY=(points[0].y+points[3].y)/2.0
+                            val rightY=(points[1].y+points[2].y)/2.0
+                            val height=(points[3].y+points[2].y-points[0].y-points[1].y)/2.0
+                            if(right<=left || height<=0 || kotlin.math.abs(rightY-leftY)>0.35*(right-left)){
+                                return@mapNotNull null
+                            }
+                            ReceiptOcrRows.Fragment(line.text,left,right,(leftY+rightY)/2,height,(rightY-leftY)/(right-left))
+                        }
+                        val parsed=ReceiptOcrRows.parse(raw,fragments.takeIf{it.size==ocrLines.size}.orEmpty())
                         previewPhoto=null
-                        receiptEditor(null,raw,f)
+                        receiptEditor(null,raw,f,ocrParsed=parsed)
                     }
                 }.onFailure{
                     runCatching{recognizer.close()}
@@ -1975,7 +1992,8 @@ class MainActivity : AppCompatActivity() {
         restoredPhotoRemoved:Boolean=false,
         restoredItems:List<DraftItemSeed>?=null,
         restoredDirty:Boolean?=null,
-        restoredDerivedTotal:Long?=null
+        restoredDerivedTotal:Long?=null,
+        ocrParsed:ReceiptLogic.Parsed?=null
     ){
         val owner=ws?.owner?:return
         draftPhoto=photo
@@ -1983,7 +2001,7 @@ class MainActivity : AppCompatActivity() {
         var photoRemoved=restoredPhotoRemoved
         reviewDirty=restoredDirty?:(existing==null && (raw.isNotBlank()||photo!=null))
         val b=frame(getString(if(existing==null)R.string.review_title_new else R.string.review_title_edit),getString(R.string.ui_text_128),true)
-        val parsed=if(raw.isNotBlank()&&existing==null&&restoredItems==null)ReceiptLogic.parse(raw) else null
+        val parsed=ocrParsed?:if(raw.isNotBlank()&&existing==null&&restoredItems==null)ReceiptLogic.parse(raw) else null
         val derivedTotal=parsed?.derivedTotal?:restoredDerivedTotal
 
         // 1. Compact image preview first
