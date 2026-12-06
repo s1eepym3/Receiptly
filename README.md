@@ -27,6 +27,13 @@
 
 Struk fisik mudah tercecer saat perlu mencari transaksi lama, membandingkan harga yang pernah dibayar, atau menghitung bagian tagihan bersama. Receiptly mengubah foto struk menjadi arsip digital yang bisa dikoreksi dan dicari. Item yang sudah diperiksa dapat dipakai untuk mengecek rencana belanja dan meninjau riwayat harga. Struk yang tersimpan juga bisa menjadi dasar pembagian tagihan.
 
+## Pembaruan v1.0.1
+
+- Parsing struk belanja Indonesia mengenali harga satuan sebelum kuantitas, satuan pembelian, serta ringkasan total dan pembayaran.
+- Posisi teks OCR membantu menyusun kembali baris barang saat kolom terbaca terpisah. Periksa hasilnya di Smart Review sebelum memverifikasi barang.
+- Formulir masuk, daftar, dan reset kata sandi menggulir kolom yang aktif serta pesan validasinya agar tetap terlihat di atas papan ketik.
+- Verifikasi pembaruan mencatat **87 pengujian otomatis lulus** (72 JVM dan 15 instrumentasi).
+
 ## Fitur Utama
 
 | Fitur | Kegunaan |
