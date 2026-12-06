@@ -25,6 +25,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import androidx.core.view.doOnPreDraw
 import android.widget.*
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -765,6 +766,27 @@ class MainActivity : AppCompatActivity() {
             gapDp=12,
             onImeDone={submitAction()}
         ) else null
+        val authFields=listOfNotNull(emailField,passwordField,confirmField)
+        val authScroll=body.parent as ScrollView
+        fun revealFocusedAuthField(){
+            authScroll.doOnPreDraw {
+                if(imeBottom>0){
+                    val field=authFields.firstOrNull{it.edit.hasFocus()}?.layout ?: return@doOnPreDraw
+                    // The enclosing field includes the label and any validation message.
+                    field.requestRectangleOnScreen(android.graphics.Rect(0,0,field.width,field.height),true)
+                }
+            }
+        }
+        authScroll.addOnLayoutChangeListener{_,_,top,_,bottom,_,oldTop,_,oldBottom->
+            if(bottom-top!=oldBottom-oldTop && imeBottom>0)revealFocusedAuthField()
+        }
+        authFields.forEach{field->
+            val previousFocusListener=field.edit.onFocusChangeListener
+            field.edit.setOnFocusChangeListener{view,focused->
+                previousFocusListener?.onFocusChange(view,focused)
+                if(focused)revealFocusedAuthField()
+            }
+        }
         val secondaryActions=mutableListOf<View>()
         if(mode=="login"){
             val forgotRow=horizontal().apply{gravity=Gravity.END}
@@ -821,6 +843,7 @@ class MainActivity : AppCompatActivity() {
                         valid=false
                     }
                 }
+                if(!valid)revealFocusedAuthField()
                 if(valid){
                     if(a==null){
                         message(getString(R.string.ui_text_172))
