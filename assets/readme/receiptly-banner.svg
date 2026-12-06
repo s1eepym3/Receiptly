@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="176" viewBox="0 0 760 176" role="img" aria-labelledby="title">
+  <title id="title">Ikon launcher Receiptly dengan ornamen struk dalam palet Warm Obsidian</title>
+  <rect x="1" y="1" width="758" height="174" rx="23" fill="#121315" stroke="#33353B" stroke-width="2"/>
+  <path d="M24 88H736M380 20V156" stroke="#27292E" stroke-dasharray="3 7"/>
+  <rect x="223" y="34" width="314" height="108" rx="54" fill="#1B1D21" stroke="#33353B"/>
+  <path d="M317 54H308Q301 54 301 61V70M443 54H452Q459 54 459 61V70M301 106V115Q301 122 308 122H317M459 106V115Q459 122 452 122H443" fill="none" stroke="#F8F3E9" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>
+  <path d="M115 53H166V125L157 119L149 125L140 119L131 125L123 119L115 125Z" fill="#1B1D21" stroke="#78D9B2" stroke-opacity=".75" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M126 70H155M126 82H147M126 94H151M126 106H138" stroke="#78D9B2" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/>
+  <path d="M594 55H645V121H594Z" fill="#1B1D21" stroke="#A997FA" stroke-opacity=".75" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M604 106V95M615 106V88M626 106V92M637 106V71" stroke="#A997FA" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="194" cy="88" r="3" fill="#78D9B2"/>
+  <circle cx="566" cy="88" r="3" fill="#A997FA"/>
+  <!-- The receipt silhouette and checkmark come from the Android adaptive launcher foreground. -->
+  <g transform="translate(334 42) scale(.851852)">
+    <rect width="108" height="108" rx="24" fill="#F6C85F"/>
+    <path d="M34 28H74V80L67 74L60 80L54 74L47 80L40 74L34 80Z" fill="#121315"/>
+    <path d="M43 40H64M43 49H64M43 58H54M59 62L64 67L70 60" fill="none" stroke="#F6C85F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
